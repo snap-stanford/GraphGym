@@ -77,7 +77,12 @@ def get_ckpt_path(epoch: Union[int, str]) -> str:
 
 def get_ckpt_epochs() -> List[int]:
     paths = glob.glob(get_ckpt_path('*'))
-    return sorted([int(osp.basename(path).split('.')[0]) for path in paths])
+    epochs = []
+    for path in paths:
+        stem = osp.splitext(osp.basename(path))[0]
+        if stem.isdecimal() and str(int(stem)) == stem and osp.isfile(path):
+            epochs.append(int(stem))
+    return sorted(epochs)
 
 
 def get_ckpt_epoch(epoch: int) -> int:
