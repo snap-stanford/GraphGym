@@ -97,13 +97,14 @@ def load_ogb(name, dataset_dir):
     from ogb.linkproppred import PygLinkPropPredDataset
     from ogb.nodeproppred import PygNodePropPredDataset
 
+    # A cached OGB split dictionary can have any insertion order.
+    split_names = {'train': 'train', 'valid': 'val', 'test': 'test'}
     if name[:4] == 'ogbn':
         dataset = PygNodePropPredDataset(name=name, root=dataset_dir)
         splits = dataset.get_idx_split()
-        split_names = ['train_mask', 'val_mask', 'test_mask']
-        for i, key in enumerate(splits.keys()):
+        for key, split in split_names.items():
             mask = index_to_mask(splits[key], size=dataset.data.y.shape[0])
-            set_dataset_attr(dataset, split_names[i], mask, len(mask))
+            set_dataset_attr(dataset, split + '_mask', mask, len(mask))
         edge_index = to_undirected(dataset.data.edge_index)
         set_dataset_attr(dataset, 'edge_index', edge_index,
                          edge_index.shape[1])
@@ -111,12 +112,9 @@ def load_ogb(name, dataset_dir):
     elif name[:4] == 'ogbg':
         dataset = PygGraphPropPredDataset(name=name, root=dataset_dir)
         splits = dataset.get_idx_split()
-        split_names = [
-            'train_graph_index', 'val_graph_index', 'test_graph_index'
-        ]
-        for i, key in enumerate(splits.keys()):
-            id = splits[key]
-            set_dataset_attr(dataset, split_names[i], id, len(id))
+        for key, split in split_names.items():
+            index = splits[key]
+            set_dataset_attr(dataset, split + '_graph_index', index, len(index))
 
     elif name[:4] == "ogbl":
         dataset = PygLinkPropPredDataset(name=name, root=dataset_dir)
