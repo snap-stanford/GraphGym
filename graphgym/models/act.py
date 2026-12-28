@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 import torch.nn as nn
 
 import graphgym.register as register
@@ -14,3 +16,14 @@ act_dict = {
 }
 
 act_dict = {**register.act_dict, **act_dict}
+
+
+def isolate_activations(model):
+    """Keep registered activation parameters local to one model."""
+    registered = {id(act) for act in act_dict.values()}
+    # One memo preserves existing weight sharing between layers in this model.
+    memo = {}
+    for parent in model.modules():
+        for name, child in parent.named_children():
+            if id(child) in registered:
+                setattr(parent, name, deepcopy(child, memo))

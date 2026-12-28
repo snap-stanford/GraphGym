@@ -5,7 +5,7 @@ import torch.nn.functional as F
 import graphgym.register as register
 from graphgym.config import cfg
 from graphgym.init import init_weights
-from graphgym.models.act import act_dict
+from graphgym.models.act import act_dict, isolate_activations
 from graphgym.models.feature_augment import Preprocess
 from graphgym.models.feature_encoder import (edge_encoder_dict,
                                              node_encoder_dict)
@@ -175,6 +175,7 @@ class GNN(nn.Module):
             d_in = self.mp.dim_out
         self.post_mp = GNNHead(dim_in=d_in, dim_out=dim_out)
 
+        isolate_activations(self)
         self.apply(init_weights)
 
     def forward(self, batch):
